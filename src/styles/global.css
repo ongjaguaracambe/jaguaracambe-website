@@ -72,3 +72,12 @@ footer {
     text-align: center;
   }
 }
+
+.link-laranja {
+  color: #F7941D;
+  text-decoration: underline;
+}
+
+.link-laranja:hover {
+  color: #d97a12;
+}

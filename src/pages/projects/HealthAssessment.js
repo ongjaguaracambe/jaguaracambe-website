@@ -86,7 +86,22 @@ export default function HealthAssessment() {
         <div className={styles.health_informative_content}>
           <p>Com o objetivo de contribuir com informações sanitárias, necessárias tanto para a promoção de estratégias mais eficazes de conservação de fauna, quanto para o estabelecimento de políticas diretamente ligadas à saúde pública, os pesquisadores da Jaguaracambé vêm desenvolvendo projetos de pesquisa e investigação de agentes infecciosos que podem ser encontrados tanto em animais selvagens, quanto domésticos que circulam em unidades de conservação e áreas preservadas.</p>
           <p>
-          Atualmente a OSC Jaguaracambé está executando o segundo ano do projeto de avaliação sanitária de carnívoros em Unidades de Conservação (UCs) do Distrito Federal, por atuação em rede com a Fundação Grupo Esquel Brasil e parceria com a Secretaria do Meio Ambiente – SEMA do Distrito Federal (SEMA – DF), com financiamento obtido por emenda parlamentar. No primeiro ano foram executadas 8 campanhas de expedição para colheita de amostras biológicas, sendo 2 financiadas por recursos obtidos pela Jaguaracambé. Nessas expedições, houve um total de 10 carnívoros silvestres capturados e 14 carnívoros domésticos, incluindo 13 cães e 1 gato. As UCs trabalhadas foram: Estação Ecológica de Águas Emendadas (ESEC-AE), Parque Nacional de Brasília (PNB) e Área de Proteção Ambiental (APA) da Cafuringa. Neste trabalho estão sendo realizadas expedições periódicas em UCs do Distrito Federal, com o objetivo de capturar as espécies alvo (Ordem Carnívora), para a colheita de amostras de material biológico, necessários para avaliação clínica e pesquisa diagnóstica de agentes infecciosos.          </p>
+          Atualmente a OSC Jaguaracambé está executando o segundo ano do projeto de avaliação sanitária de carnívoros em Unidades de Conservação (UCs) do Distrito Federal, por atuação em rede com a Fundação Grupo Esquel Brasil e parceria com a Secretaria do Meio Ambiente – SEMA do Distrito Federal (SEMA – DF), com financiamento obtido por emenda parlamentar. </p>
+          
+  <p>
+  Para mais informações a respeito do Termo de Fomento, acesse o{" "}
+  <a
+    href="https://drive.google.com/file/d/1NDI_cFNR0QHdIKiR1FNuY2cR_MV0y5_I/view?usp=sharing"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="link-laranja"
+  >
+    Link
+  </a>.
+</p>
+          
+          <p>
+          No primeiro ano foram executadas 8 campanhas de expedição para colheita de amostras biológicas, sendo 2 financiadas por recursos obtidos pela Jaguaracambé. Nessas expedições, houve um total de 10 carnívoros silvestres capturados e 14 carnívoros domésticos, incluindo 13 cães e 1 gato. As UCs trabalhadas foram: Estação Ecológica de Águas Emendadas (ESEC-AE), Parque Nacional de Brasília (PNB) e Área de Proteção Ambiental (APA) da Cafuringa. Neste trabalho estão sendo realizadas expedições periódicas em UCs do Distrito Federal, com o objetivo de capturar as espécies alvo (Ordem Carnívora), para a colheita de amostras de material biológico, necessários para avaliação clínica e pesquisa diagnóstica de agentes infecciosos. </p>
           <p>
             As capturas foram feitas com todo o cuidado para que não ocorra nenhum tipo de intercorrência com os animais, que são soltos após plena recuperação anestésica, no mesmo local de captura.
           </p>

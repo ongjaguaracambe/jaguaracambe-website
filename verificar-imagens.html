@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Verificar imagens — Jaguaracambé</title>
+<style>
+  :root{--g:#4e933b;--gd:#345628;--o:#d3581a;--bg:#fffdf8}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#1c1b18}
+  header{background:var(--gd);color:#fff;padding:24px clamp(16px,4vw,48px)}
+  header h1{margin:0 0 4px;font-size:clamp(1.4rem,1rem+2vw,2rem)}
+  header p{margin:0;opacity:.9;max-width:70ch}
+  .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #0001;padding:12px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+  .bar strong{font-size:1.05rem}
+  .meter{flex:1 1 200px;height:12px;border-radius:99px;background:#e8e4d8;overflow:hidden;min-width:140px}
+  .meter i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+  label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.95rem}
+  main{padding:8px clamp(16px,4vw,48px) 64px;max-width:1200px;margin:auto}
+  h2{margin:32px 0 10px;color:var(--gd);font-size:1.25rem}
+  .row{display:grid;grid-template-columns:72px 1fr auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid #0001}
+  .th{width:72px;height:54px;border-radius:8px;background:#efe9d9;object-fit:cover;display:block}
+  .th.none{display:grid;place-items:center;color:#a39a82;font-size:22px}
+  code{font:600 .82rem ui-monospace,Menlo,monospace;word-break:break-all;color:#2d2017}
+  .meta{font-size:.82rem;color:#5d5a52}
+  .tag{font-weight:700;font-size:.8rem;padding:.2rem .6rem;border-radius:99px;white-space:nowrap}
+  .ok{background:#e1f2dc;color:#1f5a14}.miss{background:#fde3d4;color:#9a3a08}.opt{background:#efeadb;color:#6b5b3e}
+  .hide{display:none}
+  @media(max-width:560px){.row{grid-template-columns:56px 1fr}.row .tag{grid-column:2;justify-self:start}.th{width:56px;height:44px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Verificar imagens</h1>
+  <p>Esta página mostra, uma por uma, as imagens que o site espera encontrar. Coloque os arquivos nas pastas indicadas (veja o <b>GUIA-DE-IMAGENS.md</b>) e atualize esta página.</p>
+</header>
+<div class="bar">
+  <strong id="sum">Verificando…</strong>
+  <div class="meter"><i id="bar"></i></div>
+  <label><input type="checkbox" id="onlyMissing"> Mostrar só as que faltam</label>
+</div>
+<main id="list"></main>
+<script src="js/imagens.js"></script>
+<script>
+(function(){
+  var EXTS=["jpg","png","webp","jpeg","svg","gif","JPG","PNG","GIF"];
+  var slots=window.JACB_SLOTS,groups=window.JACB_GROUPS,list=document.getElementById("list");
+  var total=slots.length,done=0,found=0,reqMissing=0,reqTotal=slots.filter(function(s){return !s.optional}).length;
+  var rows=[];
+  Object.keys(groups).forEach(function(g){
+    var h=document.createElement("h2");h.textContent=groups[g];list.appendChild(h);
+    slots.filter(function(s){return s.group===g}).forEach(function(s){
+      var r=document.createElement("div");r.className="row";r.dataset.state="wait";
+      r.innerHTML='<div class="th none">…</div><div><code>assets/img/'+s.path+'.'+s.ext+'</code><div class="meta">'+s.label+' · <i>'+s.page+'</i><br>Sugestão: '+s.size+'</div></div><span class="tag opt">verificando</span>';
+      list.appendChild(r);rows.push(r);
+      probe(s,r);
+    });
+  });
+  function probe(s,r){
+    var order=[s.ext].concat(EXTS.filter(function(e){return e!==s.ext}));
+    (function next(i){
+      if(i>=order.length){return finish(s,r,null)}
+      var im=new Image();
+      im.onload=function(){finish(s,r,{ext:order[i],src:im.src})};
+      im.onerror=function(){next(i+1)};
+      im.src="assets/img/"+s.path+"."+order[i];
+    })(0);
+  }
+  function finish(s,r,hit){
+    done++;
+    var th=r.querySelector(".th"),tag=r.querySelector(".tag");
+    if(hit){
+      found++;r.dataset.state="ok";
+      var im=document.createElement("img");im.className="th";im.src=hit.src;im.alt="";th.replaceWith(im);
+      tag.className="tag ok";tag.textContent="✔ encontrada (."+hit.ext+")";
+    }else{
+      r.dataset.state=s.optional?"opt":"miss";
+      if(!s.optional)reqMissing++;
+      th.textContent="✕";
+      tag.className="tag "+(s.optional?"opt":"miss");tag.textContent=s.optional?"opcional · não colocada":"falta";
+    }
+    var okReq=reqTotal-reqMissing;
+    document.getElementById("sum").textContent=found+" de "+total+" encontradas"+(done<total?" (verificando…)":" · obrigatórias que faltam: "+reqMissing);
+    document.getElementById("bar").style.width=(found/total*100)+"%";
+    apply();
+  }
+  function apply(){
+    var only=document.getElementById("onlyMissing").checked;
+    rows.forEach(function(r){r.classList.toggle("hide",only&&r.dataset.state==="ok")});
+  }
+  document.getElementById("onlyMissing").addEventListener("change",apply);
+})();
+</script>
+</body>
+</html>

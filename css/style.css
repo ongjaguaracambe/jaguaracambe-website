@@ -710,3 +710,15 @@ mark { color: inherit; }
   .nav__lang a { color: var(--green); padding: .45em .9em; font-size: .85rem; }
   .nav__lang a.is-current { color: var(--green-dd); }
 }
+
+/* bandeiras nos botões de idioma */
+.nav__lang a { grid-auto-flow: column; gap: .4em; }
+.nav__lang .flag { display: block; width: 20px; height: 14px; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.12); border-radius: 2.5px; }
+.nav__lang a.is-current .flag { box-shadow: 0 0 0 1.5px var(--green-dd); }
+@media (max-width: 899.98px) { .nav__lang a { padding: .45em .7em; } .nav__lang .flag { width: 22px; height: 15px; } }
+/* link ainda sem endereço */
+a[data-link-pendente] { opacity: .5; pointer-events: none; cursor: default; }
+a[data-link-pendente]::after { content: " · em breve"; font-weight: 500; }
+html[lang="en"] a[data-link-pendente]::after { content: " · coming soon"; }
+html[lang="es"] a[data-link-pendente]::after { content: " · próximamente"; }
+html[lang="it"] a[data-link-pendente]::after { content: " · in arrivo"; }

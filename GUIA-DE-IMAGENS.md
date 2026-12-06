@@ -39,7 +39,7 @@ Pronto: não precisa mexer em código. Abra `verificar-imagens.html` no navegado
 
 | Arquivo | O que é | Onde aparece | Tamanho sugerido | |
 |---|---|---|---|---|
-| `assets/img/home/hero.jpg` | Foto grande do topo da página inicial | Início | 2400 px de largura | ⭕ |
+| `assets/img/home/hero.jpg` | Foto grande do topo da página inicial (computador: 1279 x 524 px; no celular usa home/hero-mobile.jpg, 449 x 423 px) | Início | 2400 px de largura | ⭕ |
 | `assets/img/home/quem-somos.jpg` | Foto da seção Quem somos | Início | 1400 px de largura | ✅ |
 | `assets/img/home/projeto-educacao.jpg` | Foto do projeto Educação Ambiental | Início | 1400 px de largura | ✅ |
 | `assets/img/home/projeto-pequi.jpg` | Foto do projeto Sou eu, Pequi | Início | 1400 px de largura | ✅ |

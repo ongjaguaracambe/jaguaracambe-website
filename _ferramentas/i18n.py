@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get("JACB_OUT") or os.path.dirname(HERE)
 PAGES = ["index", "educacao-ambiental", "sou-eu-pequi", "avaliacao-sanitaria", "monitoramento",
          "canideos", "felideos", "mefitideos", "mustelideos", "procionideos"]
-LANGS = {"en": ("en", "en_US"), "es": ("es", "es_ES")}
+LANGS = {"en": ("en", "en_US"), "es": ("es", "es_ES"), "it": ("it", "it_IT")}
 INLINE = {"em", "b", "strong", "mark", "br", "i", "small", "abbr", "sup", "sub", "span"}
 ATTRS = ["alt", "title", "aria-label", "content"]
 T = json.load(open(os.path.join(HERE, "traducoes.json"), encoding="utf-8"))
@@ -26,29 +26,38 @@ missing = {}
 
 def tr(text, lang):
     """Traduz um trecho (texto ou HTML simples). Devolve None se não houver tradução."""
-    i = 1 if lang == "es" else 0
-    k = "es" if lang == "es" else "en"
+    k = lang
+    P = {  # frases com número ou nome dentro
+        "n_sp": {"en": ("{n} species", "{n} species"), "es": ("{n} especie", "{n} especies"), "it": ("{n} specie", "{n} specie")},
+        "team": {"en": "JACB team member: ", "es": "Integrante del equipo JACB: ", "it": "Membro del team JACB: "},
+        "partner": {"en": "Partner logo ", "es": "Logotipo de aliado ", "it": "Logo del partner "},
+        "photo": {"en": "Photo: ", "es": "Foto: ", "it": "Foto: "},
+        "repro": {"en": "Reproduction", "es": "Reproducción", "it": "Riproduzione"},
+        "press": {"en": "Press kit", "es": "Divulgación", "it": "Materiale stampa"},
+        "novid": {"en": "Video missing:", "es": "Falta el video:", "it": "Video mancante:"},
+        "more": {"en": "Learn more about ", "es": "Saber más sobre ", "it": "Scopri di più su "},
+        "map": {"en": "Distribution map of ", "es": "Mapa de distribución de ", "it": "Mappa di distribuzione di "},
+    }
     if text in T: return T[text][k]
     m = re.match(r"^(\d+) espécies?$", text)
     if m:
-        n = int(m.group(1))
-        return f"{n} species" if lang == "en" else (f"{n} especie" if n == 1 else f"{n} especies")
+        n = int(m.group(1)); one, many = P["n_sp"][k]
+        return (one if n == 1 else many).format(n=n)
     m = re.match(r"^Integrante da equipe JACB: (.+)$", text)
-    if m: return ("JACB team member: " if lang == "en" else "Integrante del equipo JACB: ") + m.group(1)
+    if m: return P["team"][k] + m.group(1)
     m = re.match(r"^Logotipo de parceiro (\d+)$", text)
-    if m: return ("Partner logo " if lang == "en" else "Logotipo de aliado ") + m.group(1)
+    if m: return P["partner"][k] + m.group(1)
     m = re.match(r"^Foto: (.+)$", text)
     if m:
-        who = m.group(1)
-        who = who.replace("Reprodução", "Reproduction" if lang == "en" else "Reproducción").replace("Divulgação", "Press kit" if lang == "en" else "Divulgación")
-        return ("Photo: " if lang == "en" else "Foto: ") + who
+        who = m.group(1).replace("Reprodução", P["repro"][k]).replace("Divulgação", P["press"][k])
+        return P["photo"][k] + who
     m = re.match(r"^Falta o vídeo:<br/>(.+)$", text)
-    if m: return ("Video missing:" if lang == "en" else "Falta el video:") + "<br/>" + m.group(1)
+    if m: return P["novid"][k] + "<br/>" + m.group(1)
     m = re.match(r"^Saiba mais sobre (.+)$", text)
-    if m and m.group(1) in T: return ("Learn more about " if lang == "en" else "Saber más sobre ") + T[m.group(1)][k]
+    if m and m.group(1) in T: return P["more"][k] + T[m.group(1)][k]
     m = re.match(r"^(Mapa de distribuição de )?(.+?) \((.+)\)$", text)
     if m and m.group(2) in T:
-        pre = "" if not m.group(1) else ("Distribution map of " if lang == "en" else "Mapa de distribución de ")
+        pre = "" if not m.group(1) else P["map"][k]
         return f"{pre}{T[m.group(2)][k]} ({m.group(3)})"
     return None
 
@@ -106,9 +115,12 @@ def build(page, lang):
                 if a == "content" and not (el.name == "meta" and (el.get("name") == "description" or str(el.get("property", "")).startswith("og:"))): continue
                 t = tr(v, lang)
                 if t is not None: el[a] = t
-                elif not re.match(r"^(pt_BR|#|website|width)", v) and v not in NAMES and not SCI.match(v):
+                elif not re.match(r"^(pt_BR|#|website|width|https?://)", v) and v not in NAMES and not SCI.match(v):
                     missing.setdefault(v, set()).add(page)
     for m in soup.find_all("meta", property="og:locale"): m["content"] = loc
+    base = "https://jaguaracambe.org/" + lang + "/" + ("" if page == "index" else page + ".html")
+    for m in soup.find_all("meta", property="og:url"): m["content"] = base
+    for m in soup.find_all("link", rel="canonical"): m["href"] = base
     soup.html["lang"] = code
     soup.html["data-root"] = "../"
     fix_paths(soup)

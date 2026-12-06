@@ -5,6 +5,15 @@ import os, re, json, html as _html
 OUT = os.environ.get("JACB_OUT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_ERR = 'onerror="__imgErr(this)" onload="__imgOk(this)"'
 
+SITE = "https://jaguaracambe.org/"
+def hreflang(fname):
+    f = "" if fname == "index.html" else fname
+    out = [f'<link rel="alternate" hreflang="pt-BR" href="{SITE}{f}">']
+    for l in ("en", "es", "it"):
+        out.append(f'<link rel="alternate" hreflang="{l}" href="{SITE}{l}/{f}">')
+    out.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}{f}">')
+    return "\n".join(out)
+
 def esc(s):
     return _html.escape(s, quote=True)
 
@@ -57,6 +66,9 @@ def page(fname, title, desc, key, body):
 <meta name="theme-color" content="#4e933b">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="{SITE}{'' if fname=='index.html' else fname}">
+<link rel="canonical" href="{SITE}{'' if fname=='index.html' else fname}">
+{hreflang(fname)}
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <link rel="icon" href="assets/img/marca/favicon.png">
@@ -101,7 +113,7 @@ def home():
                     "SVG ou PNG transparente, 1400 px de largura", ext="svg", cls="hero__logo",
                     loading="eager", text_fallback=True)
     hero = f'''<section class="hero" aria-labelledby="hero-t">
-  {img("home/hero", "", "Foto grande do topo da página inicial", "2400 px de largura", optional=True, cls="bg", loading="eager", extra='fetchpriority="high"')}
+  <picture class="hero__pic"><source media="(max-width: 700px)" srcset="assets/img/home/hero-mobile.jpg">{img("home/hero", "", "Foto grande do topo da página inicial (computador: 1279 x 524 px; no celular usa home/hero-mobile.jpg, 449 x 423 px)", "2400 px de largura", optional=True, cls="bg", loading="eager", extra='fetchpriority="high"')}</picture>
   <div class="hero__inner">
     <h1 class="vh" id="hero-t">Jaguaracambé — Associação para Conservação da Biodiversidade</h1>
     {hero_logo}
@@ -535,7 +547,7 @@ def avaliacao():
     s2 = f'''<section class="section">
 {duo("""    <h2 class="title-h2">Parcerias</h2>
     <p class="copy lead">Atualmente em seu terceiro ano de execução, o projeto de avaliação sanitária de carnívoros em Unidades de Conservação (UCs) do Distrito Federal é realizado pela OSC Jaguaracambé em rede com a Fundação Grupo Esquel Brasil, com financiamento obtido por emenda parlamentar. Consolidando uma trajetória de sucesso, o projeto contou com a parceria da Secretaria do Meio Ambiente (SEMA-DF) em seus dois primeiros anos e, nesta nova etapa, segue em colaboração direta com a Fundação Jardim Zoológico de Brasília (FJZB).</p>
-    <div class="btn-row"><a class="btn btn--orange" href="documentos/termo-de-fomento-sema-df.pdf" target="_blank" rel="noopener">Termo de Fomento - SEMA DF</a></div>""",
+    <div class="btn-row"><a class="btn btn--orange" href="https://drive.google.com/file/d/1NDI_cFNR0QHdIKiR1FNuY2cR_MV0y5_I/view" target="_blank" rel="noopener">Termo de Fomento - SEMA DF</a></div>""",
    media("avaliacao/foto-2", "Equipe em atividade de captura e avaliação", "Foto — parcerias (terceiro ano)", "1400 px de largura", ratio="4 / 3", zoom=True))}
 </section>'''
     s3 = f'''<section class="section section--paper2">
@@ -564,8 +576,8 @@ def monitoramento():
 {duo("""    <h2 class="title-h2">Parceria Jaguaracambé &amp; Brasília Ambiental</h2>
     <p class="copy">A Jaguaracambé firmou uma parceria com o Instituto Brasília Ambiental para fortalecer o monitoramento da fauna do Cerrado. Esse acordo de cooperação tem duração de três anos e busca expandir os estudos sobre médios e grandes mamíferos na região, contribuindo para a preservação da biodiversidade. O monitoramento da fauna é essencial para identificar espécies, mapear corredores ecológicos e desenvolver estratégias eficazes de conservação. Além disso, a parceria inclui iniciativas de educação ambiental, intercâmbio científico e capacitação de profissionais na área. Para mais detalhes sobre o Acordo de Cooperação e o Plano de Trabalho, estão disponíveis os documentos correspondentes abaixo:</p>
     <div class="btn-row">
-      <a class="btn btn--orange" href="documentos/acordo-de-cooperacao-1-2024.pdf" target="_blank" rel="noopener">Acordo de Cooperação nº1/2024</a>
-      <a class="btn btn--orange" href="documentos/plano-de-trabalho.pdf" target="_blank" rel="noopener">Plano de Trabalho</a>
+      <a class="btn btn--orange" href="#" data-link-pendente aria-disabled="true">Acordo de Cooperação nº1/2024</a>
+      <a class="btn btn--orange" href="#" data-link-pendente aria-disabled="true">Plano de Trabalho</a>
     </div>""",
    media("monitoramento/foto-2", "Reunião da parceria com o Instituto Brasília Ambiental", "Foto — parceria com o Brasília Ambiental", "1400 px de largura", ratio="4 / 3", zoom=True))}
 </section>'''
@@ -658,13 +670,13 @@ def pequi():
     cards = [
         ("audiencia", "Audiência Pública por passagens de fauna",
          "A história da Pequi reforçou a urgência de garantir segurança para os animais que vivem no Cerrado. A Jaguaracambé atua em audiências públicas para defender a implementação de passagens de fauna em obras e rodovias.",
-         "Assista a audiência", "Imagem do cartão Audiência Pública"),
+         "Assista a audiência", "Imagem do cartão Audiência Pública", "https://www.youtube.com/watch?v=CLG-a9FgJKI"),
         ("filme", "Filme Thiago e Ísis e os Biomas do Brasil",
          "A história da Pequi inspirou a criação de uma das partes do filme, que apresenta o Cerrado de forma sensível e educativa. A trajetória dela ajudou a construir a narrativa que mostra desafios enfrentados pela fauna e a importância da conservação.",
-         "Assista o trailer", "Imagem do cartão Filme Thiago e Ísis"),
+         "Assista na Netflix", "Imagem do cartão Filme Thiago e Ísis", "https://www.netflix.com/title/82788123"),
         ("livro", "Livro Pequi e o Cerrado Voador",
          "A vida da Pequi serviu como base para o livro, que transforma a história real da loba em uma obra que encanta crianças e adultos. O livro apresenta, de forma acessível, os desafios que ela enfrentou desde o resgate até a vida livre. O livro mantém viva a lembrança da Pequi e fortalece o legado de educação ambiental.",
-         "Livro Digital", "Imagem do cartão Livro Pequi e o Cerrado Voador"),
+         "Livro Digital", "Imagem do cartão Livro Pequi e o Cerrado Voador", "https://heyzine.com/flip-book/7e0e3e3705.html#page/1"),
     ]
     legado_cards = "\n".join(
         f'''    <article class="legacy-card reveal">
@@ -672,9 +684,9 @@ def pequi():
       <div class="legacy-card__body">
         <h3>{t}</h3>
         <p>{d}</p>
-        <a class="btn btn--orange" href="#" data-link-pendente>{bt}</a>
+        <a class="btn btn--orange" href="{lk}" target="_blank" rel="noopener">{bt}</a>
       </div>
-    </article>''' for k, t, d, bt, lbl in cards)
+    </article>''' for k, t, d, bt, lbl, lk in cards)
     legado = f'''<section class="section legacy2">
   <div class="container">
     <div class="legacy2__head reveal">

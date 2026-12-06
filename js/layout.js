@@ -5,7 +5,7 @@
 
 /* Idioma da página: vem de <html lang="..."> (pt, en ou es). As páginas das pastas en/ e es/ usam data-root="../". */
 var JACB_LANG = (document.documentElement.lang || "pt").slice(0, 2);
-if (["pt", "en", "es"].indexOf(JACB_LANG) < 0) JACB_LANG = "pt";
+if (["pt", "en", "es", "it"].indexOf(JACB_LANG) < 0) JACB_LANG = "pt";
 var JACB_ROOT = document.documentElement.getAttribute("data-root") || "";
 
 /* Textos do menu, do rodapé e dos avisos nos três idiomas. Para mudar uma frase, edite aqui. */
@@ -48,6 +48,19 @@ window.JACB_I18N = {
     copyright: "© Copyright Jaguaracambé - Asociación para la Conservación de la Biodiversidad",
     lb_label: "Foto ampliada", lb_close: "Cerrar", lb_prev: "Foto anterior", lb_next: "Foto siguiente", zoom: "Ampliar foto",
     copied: "¡Clave Pix copiada!", copy_manual: "Copia manualmente: ", missing_img: "Falta la imagen:", missing_video: "Falta el video:"
+  },
+  it: {
+    home: "Jaguaracambé — pagina iniziale", about: "Chi siamo", projects: "Progetti", species: "Specie", support: "Sostienici",
+    edu: "Educazione Ambientale", pequi: "Sono io, Pequi", health: "Valutazione Sanitaria", monitoring: "Monitoraggio",
+    canids: "Canidi", felids: "Felidi", mephitids: "Mefitidi", mustelids: "Mustelidi", procyonids: "Procionidi",
+    main_nav: "Principale", footer_nav: "Piè di pagina", menu_open: "Apri il menu", menu_close: "Chiudi il menu", lang_label: "Lingua",
+    f_title: "Sostieni", f_title_b: "Jaguaracambé",
+    f_lead: "Aiutaci a sviluppare ricerche e progetti che mirano a promuovere la conservazione della biodiversità.",
+    qr_alt: "Codice QR per donare con Pix", pix_label: "Chiave Pix", pix_copy: "Copia la chiave",
+    f_ong: "L'ONG", f_who: "Chi siamo", f_team: "Team JACB", f_partners: "Partner", f_social: "Seguici sui social",
+    copyright: "© Copyright Jaguaracambé - Associazione per la Conservazione della Biodiversità",
+    lb_label: "Foto ingrandita", lb_close: "Chiudi", lb_prev: "Foto precedente", lb_next: "Foto successiva", zoom: "Ingrandisci la foto",
+    copied: "Chiave Pix copiata!", copy_manual: "Copia manualmente: ", missing_img: "Immagine mancante:", missing_video: "Video mancante:"
   }
 };
 window.JACB_T = window.JACB_I18N[JACB_LANG];
@@ -124,16 +137,23 @@ window.JACB_SITE = {
     var up = LANG === "pt" ? "" : "../";
     return (l === "pt" ? up : up + l + "/") + file;
   }
-  var langNames = { pt: "PT", en: "EN", es: "ES" }, langFull = { pt: "Português", en: "English", es: "Español" };
-  var langs = '<li class="nav__lang" role="group" aria-label="' + T.lang_label + '">' + ["pt", "en", "es"].map(function (l) {
+  var langNames = { pt: "PT", en: "EN", es: "ES", it: "IT" }, langFull = { pt: "Português", en: "English", es: "Español", it: "Italiano" };
+  var FLAGS = {
+    pt: '<rect width="24" height="16" fill="#229e45"/><path d="M12 2.2 21.6 8 12 13.8 2.4 8z" fill="#f8d90f"/><circle cx="12" cy="8" r="3.3" fill="#2b3a8c"/><path d="M8.9 7.2q3.3-.9 6.4 1.2" stroke="#fff" stroke-width=".7" fill="none"/>',
+    en: '<rect width="24" height="16" fill="#1c3a8f"/><path d="M0 0l24 16M24 0 0 16" stroke="#fff" stroke-width="3"/><path d="M0 0l24 16M24 0 0 16" stroke="#c8102e" stroke-width="1"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/>',
+    es: '<rect width="24" height="16" fill="#c60b1e"/><rect y="4" width="24" height="8" fill="#ffc400"/>',
+    it: '<rect width="24" height="16" fill="#fff"/><rect width="8" height="16" fill="#009246"/><rect x="16" width="8" height="16" fill="#ce2b37"/>'
+  };
+  function flag(l) { return '<svg class="flag" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true" focusable="false"><clipPath id="fc-' + l + '"><rect width="24" height="16" rx="2.5"/></clipPath><g clip-path="url(#fc-' + l + ')">' + FLAGS[l] + "</g></svg>"; }
+  var langs = '<li class="nav__lang" role="group" aria-label="' + T.lang_label + '">' + ["pt", "en", "es", "it"].map(function (l) {
     return '<a href="' + langHref(l) + '" hreflang="' + l + '" lang="' + l + '" title="' + langFull[l] + '" data-lang="' + l + '"' +
-      (l === LANG ? ' class="is-current" aria-current="true"' : "") + ">" + langNames[l] + "</a>";
+      (l === LANG ? ' class="is-current" aria-current="true"' : "") + ">" + flag(l) + "<span>" + langNames[l] + "</span></a>";
   }).join("") + "</li>";
   try {
     var saved = localStorage.getItem("jacb-lang");
-    if (saved && saved !== LANG && /^(pt|en|es)$/.test(saved)) {
+    if (saved && saved !== LANG && /^(pt|en|es|it)$/.test(saved)) {
       location.replace(langHref(saved) + location.hash);
-    } else if (!saved && LANG === "pt" && file === "index.html" && /^(en|es)/i.test(navigator.language || "")) {
+    } else if (!saved && LANG === "pt" && file === "index.html" && /^(en|es|it)/i.test(navigator.language || "")) {
       location.replace(langHref(navigator.language.slice(0, 2).toLowerCase()) + location.hash);
     }
   } catch (e) {}

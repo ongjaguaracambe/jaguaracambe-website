@@ -120,7 +120,7 @@ window.JACB_SLOTS = [
  },
  {
   "path": "home/hero",
-  "label": "Foto grande do topo da página inicial",
+  "label": "Foto grande do topo da página inicial (computador: 1279 x 524 px; no celular usa home/hero-mobile.jpg, 449 x 423 px)",
   "ext": "jpg",
   "optional": true,
   "group": "home",

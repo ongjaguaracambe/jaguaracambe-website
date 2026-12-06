@@ -82,7 +82,7 @@ def set_inner(el, html):
 
 def fix_paths(soup):
     for el in soup.find_all(True):
-        for a in ("src", "href", "poster"):
+        for a in ("src", "href", "poster", "srcset"):
             v = el.get(a)
             if v and re.match(r"^(assets|css|js|documentos)/", v): el[a] = "../" + v
 
